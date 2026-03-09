@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/negotiate.json",
+  "title": "Negotiate",
+  "description": "NEGOTIATE primitive: proposes modifications to a draft DOC before consent.",
+  "type": "object",
+  "required": ["doc_id", "proposed_changes"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "DOC to negotiate changes against"
+    },
+    "proposed_changes": {
+      "type": "object",
+      "properties": {
+        "add_actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Actions to add to the allowed set"
+        },
+        "remove_actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Actions to remove from the allowed set"
+        },
+        "modify_constraints": {
+          "type": "object",
+          "description": "Constraint fields to update (key-value pairs)"
+        }
+      }
+    },
+    "justification": {
+      "type": "string",
+      "description": "Reason for the proposed changes"
+    }
+  }
+}

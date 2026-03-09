@@ -1,0 +1,161 @@
+{
+  "_comment": "Worked Example: Pattern B with step-up authentication for pii_access outcome type",
+  "_description": "This example shows a DOC flow where the outcome type requires elevated OAuth scopes (pii:read). The client must perform step-up authentication before the DOC can be activated. This demonstrates the interaction between DOC consent and OAuth scope elevation.",
+
+  "1_classify": {
+    "request": {
+      "primitive": "CLASSIFY",
+      "tool_name": "getCustomerPII"
+    },
+    "response": {
+      "tool_name": "getCustomerPII",
+      "outcome_types": [
+        {
+          "id": "pii_access",
+          "name": "PII Access",
+          "match_score": 1.0,
+          "required_scopes": ["pii:read"],
+          "human_register": "Access customer personal information (SSN, address, phone)"
+        }
+      ]
+    }
+  },
+
+  "2_select": {
+    "_note": "Single match, auto-selected",
+    "primitive": "SELECT",
+    "selected_outcome_type": "pii_access",
+    "auto_selected": true,
+    "selection_reason": "single_match"
+  },
+
+  "3_step_up_auth": {
+    "_note": "Client detects required_scopes: ['pii:read'] and current token lacks this scope. Step-up OAuth flow initiated BEFORE DOC consent.",
+    "flow": "oauth_step_up",
+    "required_scopes": ["pii:read"],
+    "steps": [
+      {
+        "action": "detect_missing_scope",
+        "current_scopes": ["openid", "profile"],
+        "missing": ["pii:read"]
+      },
+      {
+        "action": "initiate_step_up",
+        "_note": "Opens browser for elevated OAuth consent (separate from DOC HITL)",
+        "oauth_prompt": "consent",
+        "additional_scope": "pii:read"
+      },
+      {
+        "action": "receive_elevated_token",
+        "scopes": ["openid", "profile", "pii:read"],
+        "effective_ttl_seconds": 300,
+        "_note": "Elevated token capped at 5 minutes"
+      }
+    ]
+  },
+
+  "4_hitl_presented": {
+    "_note": "Browser popup shown to principal for DOC consent (after step-up auth)",
+    "display_only_facets": {
+      "outcome_type_name": "PII Access",
+      "outcome_type_description": "Access customer personal information including SSN, address, and phone number. Requires elevated privileges.",
+      "human_register": "Access customer personal information (SSN, address, phone)",
+      "allowed_actions": ["listAccounts", "getAccount", "getCustomerPII"],
+      "prohibited_actions": ["updateAccountStatus", "getAuditLog", "getTransactions"],
+      "constraints_summary": "Max 5 actions, 2 min timeout",
+      "required_scopes_note": "Elevated scope pii:read has been granted"
+    },
+    "resolution_facets": {
+      "consent_buttons": ["Approve", "Deny"]
+    }
+  },
+
+  "5_consent": {
+    "primitive": "CONSENT",
+    "confirmed_by": "nick@example.com",
+    "confirmed_at": "2026-03-09T11:00:05Z",
+    "consent_method": "hitl_browser_popup"
+  },
+
+  "6_doc_created": {
+    "id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+    "version": "0.1.0",
+    "status": "frozen",
+    "outcome_type": "pii_access",
+    "principal": {
+      "id": "nick@example.com",
+      "type": "human",
+      "display_name": "Nick"
+    },
+    "agent": {
+      "id": "mcp-client-cli",
+      "type": "mcp-client",
+      "provider": "anthropic",
+      "instance_id": "session-xyz789"
+    },
+    "human_register": "Access customer personal information (SSN, address, phone)",
+    "machine_register": {
+      "outcome_type_id": "pii_access",
+      "allowed_actions": ["listAccounts", "getAccount", "getCustomerPII"],
+      "prohibited_actions": ["updateAccountStatus", "getAuditLog", "getTransactions"],
+      "constraints": {
+        "max_actions": 5,
+        "timeout_seconds": 120
+      },
+      "required_scopes": ["pii:read"]
+    },
+    "confirmation": {
+      "confirmed_by": "nick@example.com",
+      "confirmed_at": "2026-03-09T11:00:05Z",
+      "doc_hash": "sha256:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3",
+      "consent_method": "hitl_browser_popup"
+    },
+    "trajectory": [],
+    "created_at": "2026-03-09T11:00:00Z",
+    "expires_at": "2026-03-09T11:02:00Z"
+  },
+
+  "7_evaluate_getCustomerPII": {
+    "request": {
+      "primitive": "EVALUATE",
+      "doc_id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "planned_action": "getCustomerPII",
+      "action_params": { "customer_id": "67890" }
+    },
+    "response": {
+      "decision": "allowed",
+      "doc_id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "doc_hash": "sha256:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3"
+    }
+  },
+
+  "8_attest_getCustomerPII": {
+    "primitive": "ATTEST",
+    "doc_id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+    "entry": {
+      "index": 0,
+      "action": "getCustomerPII",
+      "params": "{\"customer_id\": \"67890\"}",
+      "result": "{\"name\": \"Jane Doe\", \"ssn\": \"***-**-1234\", \"address\": \"123 Main St\"}",
+      "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "prev_hash": "sha256:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3",
+      "timestamp": "2026-03-09T11:00:10Z"
+    }
+  },
+
+  "9_evaluate_denied_scope_escalation": {
+    "_note": "Agent tries getTransactions which is prohibited under pii_access",
+    "request": {
+      "primitive": "EVALUATE",
+      "doc_id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "planned_action": "getTransactions"
+    },
+    "response": {
+      "decision": "denied",
+      "denial_category": "intent_denied",
+      "reason": "Action 'getTransactions' is in prohibited_actions for outcome type 'pii_access'",
+      "doc_id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "doc_hash": "sha256:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3"
+    }
+  }
+}

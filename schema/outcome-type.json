@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/outcome-type.json",
+  "title": "OutcomeType",
+  "description": "A reusable template defining a class of intended outcomes with associated action permissions and constraints.",
+  "type": "object",
+  "required": ["id", "name", "description", "allowed_actions", "constraints", "human_register"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this outcome type (Facet: Concept)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name (Facet: Concept)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of what this outcome type authorizes (Facet: Elaboration)"
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Action identifiers that MAY be performed under a DOC of this type (Facet: Belonging)"
+    },
+    "prohibited_actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Action identifiers that MUST NOT be performed (Facet: Belonging)"
+    },
+    "required_scopes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "OAuth scopes required to activate this outcome type (Facet: Belonging)"
+    },
+    "constraints": {
+      "$ref": "#/$defs/OutcomeConstraint",
+      "description": "Lifecycle and trajectory constraints (Facet: Elaboration)"
+    },
+    "human_register": {
+      "type": "string",
+      "description": "Human-readable summary for HITL consent (Facet: Instruction)"
+    },
+    "version": {
+      "type": "string",
+      "description": "Semantic version of this outcome type (Facet: Concept)"
+    },
+    "extends": {
+      "type": "string",
+      "description": "ID of a parent outcome type for inheritance (Facet: Concept)"
+    },
+    "purpose_of_use": {
+      "type": "string",
+      "description": "GDPR/ISO 29184 purpose limitation (Facet: Elaboration)"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Classification tags for discovery (Facet: Belonging)"
+    },
+    "deprecated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this outcome type is deprecated (Facet: Enablement)"
+    }
+  },
+  "$defs": {
+    "OutcomeConstraint": {
+      "type": "object",
+      "required": ["max_actions", "timeout_seconds"],
+      "properties": {
+        "max_actions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum number of actions allowed. 0 means unlimited."
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum duration in seconds from DOC creation to expiry"
+        },
+        "required_predecessors": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Map of action to required predecessor action"
+        },
+        "prohibited_sequences": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Pairs of actions that MUST NOT occur consecutively"
+        },
+        "max_concurrent_agents": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum sub-agents that may operate under delegated DOCs"
+        }
+      }
+    }
+  }
+}

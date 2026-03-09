@@ -1,0 +1,169 @@
+{
+  "_comment": "Worked Example: Pattern C (Live Negotiation) with scope expansion via NEGOTIATE",
+  "_description": "This example shows an agent starting with account_inquiry, discovering it needs audit log access, and negotiating scope expansion with the principal. Demonstrates the NEGOTIATE primitive loop.",
+
+  "1_classify_initial": {
+    "request": {
+      "primitive": "CLASSIFY",
+      "tool_name": "getAccount"
+    },
+    "response": {
+      "tool_name": "getAccount",
+      "outcome_types": [
+        {
+          "id": "account_inquiry",
+          "name": "Account Inquiry",
+          "match_score": 1.0
+        },
+        {
+          "id": "account_management",
+          "name": "Account Management",
+          "match_score": 0.8
+        }
+      ]
+    }
+  },
+
+  "2_select": {
+    "primitive": "SELECT",
+    "selected_outcome_type": "account_inquiry",
+    "auto_selected": true,
+    "selection_reason": "highest_match_score"
+  },
+
+  "3_draft_doc_created": {
+    "_note": "DOC created in DRAFT status, not yet frozen",
+    "id": "d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+    "status": "draft",
+    "outcome_type": "account_inquiry",
+    "machine_register": {
+      "outcome_type_id": "account_inquiry",
+      "allowed_actions": ["listAccounts", "getAccount", "getTransactions"],
+      "prohibited_actions": ["updateAccountStatus", "getCustomerPII", "getAuditLog"],
+      "constraints": {
+        "max_actions": 10,
+        "timeout_seconds": 300
+      }
+    }
+  },
+
+  "4_negotiate_scope_expansion": {
+    "_note": "Agent determines it needs audit log access for compliance review and proposes expansion",
+    "request": {
+      "primitive": "NEGOTIATE",
+      "doc_id": "d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+      "proposed_changes": {
+        "add_actions": ["getAuditLog"],
+        "remove_actions": [],
+        "modify_constraints": {
+          "max_actions": 25,
+          "timeout_seconds": 900
+        }
+      },
+      "justification": "Compliance review requires audit log access to verify transaction history"
+    }
+  },
+
+  "5_hitl_negotiate_presented": {
+    "_note": "Browser popup shows proposed changes for principal review",
+    "display_only_facets": {
+      "outcome_type_name": "Account Inquiry (Modified)",
+      "human_register": "Look up account details, transaction history, AND audit logs",
+      "original_allowed_actions": ["listAccounts", "getAccount", "getTransactions"],
+      "proposed_additions": ["getAuditLog"],
+      "proposed_removals": [],
+      "original_constraints": "Max 10 actions, 5 min timeout",
+      "proposed_constraints": "Max 25 actions, 15 min timeout",
+      "justification": "Compliance review requires audit log access to verify transaction history"
+    },
+    "resolution_facets": {
+      "negotiate_buttons": ["Accept Changes", "Reject Changes", "Counter-Propose"]
+    }
+  },
+
+  "6_negotiate_accepted": {
+    "_note": "Principal accepts the proposed scope expansion",
+    "response": {
+      "primitive": "NEGOTIATE",
+      "doc_id": "d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+      "accepted": true,
+      "applied_changes": {
+        "allowed_actions": ["listAccounts", "getAccount", "getTransactions", "getAuditLog"],
+        "prohibited_actions": ["updateAccountStatus", "getCustomerPII"],
+        "constraints": {
+          "max_actions": 25,
+          "timeout_seconds": 900
+        }
+      }
+    },
+    "_note2": "Note: getAuditLog moved from prohibited to allowed; required_scopes: ['audit:read'] will need step-up auth"
+  },
+
+  "7_step_up_auth": {
+    "_note": "getAuditLog requires audit:read scope — step-up auth triggered",
+    "flow": "oauth_step_up",
+    "required_scopes": ["audit:read"],
+    "result": "elevated_token_acquired"
+  },
+
+  "8_consent": {
+    "_note": "Principal consents to the negotiated DOC",
+    "primitive": "CONSENT",
+    "confirmed_by": "nick@example.com",
+    "confirmed_at": "2026-03-09T14:00:15Z",
+    "consent_method": "hitl_browser_popup"
+  },
+
+  "9_doc_frozen": {
+    "id": "d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+    "version": "0.1.0",
+    "status": "frozen",
+    "outcome_type": "account_inquiry",
+    "principal": {
+      "id": "nick@example.com",
+      "type": "human",
+      "display_name": "Nick"
+    },
+    "agent": {
+      "id": "mcp-client-cli",
+      "type": "mcp-client",
+      "provider": "anthropic",
+      "instance_id": "session-negotiate-456"
+    },
+    "human_register": "Look up account details, transaction history, AND audit logs for compliance review",
+    "machine_register": {
+      "outcome_type_id": "account_inquiry",
+      "allowed_actions": ["listAccounts", "getAccount", "getTransactions", "getAuditLog"],
+      "prohibited_actions": ["updateAccountStatus", "getCustomerPII"],
+      "constraints": {
+        "max_actions": 25,
+        "timeout_seconds": 900
+      },
+      "required_scopes": ["audit:read"]
+    },
+    "confirmation": {
+      "confirmed_by": "nick@example.com",
+      "confirmed_at": "2026-03-09T14:00:15Z",
+      "doc_hash": "sha256:c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
+      "consent_method": "hitl_browser_popup"
+    },
+    "trajectory": [],
+    "created_at": "2026-03-09T14:00:00Z",
+    "expires_at": "2026-03-09T14:15:00Z"
+  },
+
+  "10_evaluate_getAuditLog": {
+    "_note": "Previously prohibited action is now allowed after negotiation",
+    "request": {
+      "primitive": "EVALUATE",
+      "doc_id": "d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+      "planned_action": "getAuditLog",
+      "action_params": { "account_id": "12345", "date_range": "2026-01-01/2026-03-09" }
+    },
+    "response": {
+      "decision": "allowed",
+      "doc_id": "d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+      "doc_hash": "sha256:c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4"
+    }
+  }
+}

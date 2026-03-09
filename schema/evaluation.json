@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/evaluation.json",
+  "title": "Evaluation",
+  "description": "Schemas for the EVALUATE primitive request and response.",
+  "$defs": {
+    "EvaluateRequest": {
+      "type": "object",
+      "required": ["doc_id", "planned_action"],
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "DOC to evaluate against"
+        },
+        "planned_action": {
+          "type": "string",
+          "description": "Action identifier to evaluate"
+        },
+        "action_params": {
+          "type": "object",
+          "description": "Action parameters (for semantic consistency checking)"
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Client identifier for logging"
+        },
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique request identifier for replay prevention (RECOMMENDED)"
+        }
+      }
+    },
+    "EvaluateResponse": {
+      "type": "object",
+      "required": ["decision", "doc_id"],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": ["allowed", "denied"],
+          "description": "Evaluation result"
+        },
+        "denial_category": {
+          "type": "string",
+          "enum": ["authorization_denied", "intent_denied", "trajectory_denied"],
+          "description": "Category of denial (only present when denied)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Human-readable denial reason"
+        },
+        "doc_id": {
+          "type": "string",
+          "description": "DOC that was evaluated"
+        },
+        "doc_hash": {
+          "type": "string",
+          "description": "DOC confirmation hash"
+        }
+      }
+    }
+  }
+}

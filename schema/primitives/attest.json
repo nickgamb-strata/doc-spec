@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/attest.json",
+  "title": "Attest",
+  "description": "ATTEST primitive: records an executed action in the DOC trajectory.",
+  "type": "object",
+  "required": ["doc_id", "action"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "DOC this attestation belongs to"
+    },
+    "action": {
+      "type": "string",
+      "description": "Action identifier that was executed"
+    },
+    "params": {
+      "type": "string",
+      "description": "Serialized action parameters"
+    },
+    "result": {
+      "type": "string",
+      "description": "Serialized action result"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "Client identifier for provenance"
+    }
+  }
+}

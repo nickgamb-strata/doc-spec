@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/select.json",
+  "title": "Select",
+  "description": "SELECT primitive: chooses an outcome type from classified candidates.",
+  "type": "object",
+  "required": ["selected_outcome_type"],
+  "properties": {
+    "selected_outcome_type": {
+      "type": "string",
+      "description": "Identifier of the chosen outcome type"
+    },
+    "auto_selected": {
+      "type": "boolean",
+      "description": "Whether the selection was made automatically by policy"
+    },
+    "selection_reason": {
+      "type": "string",
+      "description": "Rationale for the selection"
+    }
+  }
+}

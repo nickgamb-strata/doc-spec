@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/trajectory.json",
+  "title": "Trajectory",
+  "description": "Schema for trajectory entries in the append-only execution log.",
+  "$defs": {
+    "TrajectoryEntry": {
+      "type": "object",
+      "required": ["index", "action", "hash", "prev_hash", "timestamp"],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based index in the trajectory"
+        },
+        "action": {
+          "type": "string",
+          "description": "Action identifier that was executed"
+        },
+        "params": {
+          "type": "string",
+          "description": "JSON-serialized action parameters (may be redacted)"
+        },
+        "result": {
+          "type": "string",
+          "description": "JSON-serialized action result (may be redacted)"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "SHA-256(prev_hash || action || params || result)"
+        },
+        "prev_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "Hash of previous entry (or doc_hash for first entry)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this action was executed"
+        }
+      }
+    },
+    "AppendTrajectoryRequest": {
+      "type": "object",
+      "required": ["doc_id", "action"],
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "type": "string"
+        },
+        "params": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "client_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

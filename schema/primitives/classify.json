@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/classify.json",
+  "title": "Classify",
+  "description": "CLASSIFY primitive: maps a tool invocation to candidate outcome types.",
+  "$defs": {
+    "ClassifyRequest": {
+      "type": "object",
+      "required": ["tool_name"],
+      "properties": {
+        "tool_name": {
+          "type": "string",
+          "description": "MCP tool name to classify"
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Client identifier for scoping"
+        }
+      }
+    },
+    "ClassifyResponse": {
+      "type": "object",
+      "required": ["tool_name", "outcome_types"],
+      "properties": {
+        "tool_name": {
+          "type": "string",
+          "description": "Tool name that was classified"
+        },
+        "outcome_types": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/OutcomeTypeMatch" },
+          "description": "Candidate outcome types ranked by match score"
+        }
+      }
+    },
+    "OutcomeTypeMatch": {
+      "type": "object",
+      "required": ["id", "name", "match_score"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Outcome type identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable outcome type name"
+        },
+        "match_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confidence score (0-1) for this match"
+        },
+        "missing_actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Actions required by the outcome type but not requested"
+        },
+        "extra_actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Requested actions not covered by the outcome type"
+        },
+        "human_register": {
+          "type": "string",
+          "description": "Human-readable description of the outcome type"
+        },
+        "required_scopes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "OAuth scopes required for this outcome type"
+        }
+      }
+    }
+  }
+}

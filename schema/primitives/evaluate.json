@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/evaluate.json",
+  "title": "Evaluate",
+  "description": "EVALUATE primitive: checks whether a planned action is permitted by a frozen DOC. See parent schema for full request/response definitions.",
+  "$defs": {
+    "EvaluateRequest": {
+      "$ref": "../evaluation.json#/$defs/EvaluateRequest"
+    },
+    "EvaluateResponse": {
+      "$ref": "../evaluation.json#/$defs/EvaluateResponse"
+    }
+  }
+}

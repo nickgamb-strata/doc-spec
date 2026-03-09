@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/consent.json",
+  "title": "Consent",
+  "description": "CONSENT primitive: records informed consent and freezes the DOC.",
+  "type": "object",
+  "required": ["doc_id", "confirmed_by", "confirmed_at"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "DOC being consented to"
+    },
+    "confirmed_by": {
+      "type": "string",
+      "description": "Identifier of the consenting party"
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when consent was given"
+    },
+    "consent_method": {
+      "type": "string",
+      "enum": ["hitl_browser_popup", "hitl_api", "policy_auto"],
+      "description": "Mechanism used to obtain consent"
+    },
+    "doc_hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "description": "SHA-256 hash of the canonical machine register at freeze time"
+    }
+  }
+}

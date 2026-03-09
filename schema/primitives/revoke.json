@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/revoke.json",
+  "title": "Revoke",
+  "description": "REVOKE primitive: terminates a DOC before expiry.",
+  "type": "object",
+  "required": ["doc_id"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "DOC to revoke"
+    },
+    "revoked_by": {
+      "type": "string",
+      "description": "Identifier of the revoking party"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of revocation"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Human-readable reason for revocation"
+    },
+    "revocation_method": {
+      "type": "string",
+      "description": "Mechanism used to trigger revocation (e.g., hitl_api, policy_auto, timeout)"
+    }
+  }
+}

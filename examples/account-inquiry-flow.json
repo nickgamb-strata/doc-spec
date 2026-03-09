@@ -1,0 +1,139 @@
+{
+  "_comment": "Worked Example: Pattern B (Library Selection) with account_inquiry outcome type",
+  "_description": "This example shows the most common DOC flow: an agent calls getAccount, the system classifies it to account_inquiry, presents HITL, and the principal approves.",
+
+  "1_classify": {
+    "request": {
+      "primitive": "CLASSIFY",
+      "tool_name": "getAccount"
+    },
+    "response": {
+      "tool_name": "getAccount",
+      "outcome_types": [
+        {
+          "id": "account_inquiry",
+          "name": "Account Inquiry",
+          "match_score": 1.0,
+          "human_register": "Look up account details and transaction history"
+        },
+        {
+          "id": "account_management",
+          "name": "Account Management",
+          "match_score": 0.8,
+          "human_register": "Review and update account status"
+        }
+      ]
+    }
+  },
+
+  "2_select": {
+    "_note": "Single best match, auto-selected",
+    "primitive": "SELECT",
+    "selected_outcome_type": "account_inquiry",
+    "auto_selected": true,
+    "selection_reason": "highest_match_score"
+  },
+
+  "3_hitl_presented": {
+    "_note": "Browser popup shown to principal",
+    "display_only_facets": {
+      "outcome_type_name": "Account Inquiry",
+      "outcome_type_description": "Read-only access to account information and transaction history. No modifications, no sensitive data.",
+      "human_register": "Look up account details and transaction history",
+      "allowed_actions": ["listAccounts", "getAccount", "getTransactions"],
+      "prohibited_actions": ["updateAccountStatus", "getCustomerPII", "getAuditLog"],
+      "constraints_summary": "Max 10 actions, 5 min timeout"
+    },
+    "resolution_facets": {
+      "consent_buttons": ["Approve", "Deny"]
+    }
+  },
+
+  "4_consent": {
+    "primitive": "CONSENT",
+    "confirmed_by": "nick@example.com",
+    "confirmed_at": "2026-03-09T10:30:02Z",
+    "consent_method": "hitl_browser_popup"
+  },
+
+  "5_doc_created": {
+    "id": "7f3a8b2c-1d4e-5f6a-7b8c-9d0e1f2a3b4c",
+    "version": "0.1.0",
+    "status": "frozen",
+    "outcome_type": "account_inquiry",
+    "principal": {
+      "id": "nick@example.com",
+      "type": "human",
+      "display_name": "Nick"
+    },
+    "agent": {
+      "id": "mcp-client-cli",
+      "type": "mcp-client",
+      "provider": "anthropic",
+      "instance_id": "session-abc123"
+    },
+    "human_register": "Look up account details and transaction history",
+    "machine_register": {
+      "outcome_type_id": "account_inquiry",
+      "allowed_actions": ["listAccounts", "getAccount", "getTransactions"],
+      "prohibited_actions": ["updateAccountStatus", "getCustomerPII", "getAuditLog"],
+      "constraints": {
+        "max_actions": 10,
+        "timeout_seconds": 300
+      }
+    },
+    "confirmation": {
+      "confirmed_by": "nick@example.com",
+      "confirmed_at": "2026-03-09T10:30:02Z",
+      "doc_hash": "sha256:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+      "consent_method": "hitl_browser_popup"
+    },
+    "trajectory": [],
+    "created_at": "2026-03-09T10:30:00Z",
+    "expires_at": "2026-03-09T10:35:00Z"
+  },
+
+  "6_evaluate_getAccount": {
+    "request": {
+      "primitive": "EVALUATE",
+      "doc_id": "7f3a8b2c-1d4e-5f6a-7b8c-9d0e1f2a3b4c",
+      "planned_action": "getAccount",
+      "action_params": { "account_id": "12345" }
+    },
+    "response": {
+      "decision": "allowed",
+      "doc_id": "7f3a8b2c-1d4e-5f6a-7b8c-9d0e1f2a3b4c",
+      "doc_hash": "sha256:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2"
+    }
+  },
+
+  "7_attest_getAccount": {
+    "primitive": "ATTEST",
+    "doc_id": "7f3a8b2c-1d4e-5f6a-7b8c-9d0e1f2a3b4c",
+    "entry": {
+      "index": 0,
+      "action": "getAccount",
+      "params": "{\"account_id\": \"12345\"}",
+      "result": "{\"status\": \"active\", \"balance\": 1500.00}",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "prev_hash": "sha256:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+      "timestamp": "2026-03-09T10:30:05Z"
+    }
+  },
+
+  "8_evaluate_denied_example": {
+    "_note": "Agent tries to call getCustomerPII which is prohibited",
+    "request": {
+      "primitive": "EVALUATE",
+      "doc_id": "7f3a8b2c-1d4e-5f6a-7b8c-9d0e1f2a3b4c",
+      "planned_action": "getCustomerPII"
+    },
+    "response": {
+      "decision": "denied",
+      "denial_category": "intent_denied",
+      "reason": "Action 'getCustomerPII' is in prohibited_actions for outcome type 'account_inquiry'",
+      "doc_id": "7f3a8b2c-1d4e-5f6a-7b8c-9d0e1f2a3b4c",
+      "doc_hash": "sha256:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2"
+    }
+  }
+}

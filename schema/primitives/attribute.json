@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/attribute.json",
+  "title": "Attribute",
+  "description": "ATTRIBUTE primitive: produces a provenance record linking intent to execution.",
+  "type": "object",
+  "required": ["doc_id", "attribution"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "DOC this attribution summarizes"
+    },
+    "attribution": {
+      "$ref": "#/$defs/Attribution"
+    }
+  },
+  "$defs": {
+    "Attribution": {
+      "type": "object",
+      "required": [
+        "declared_intent",
+        "principal",
+        "agent",
+        "actions_executed",
+        "trajectory_hash",
+        "duration_seconds",
+        "outcome",
+        "delegation_chain"
+      ],
+      "properties": {
+        "declared_intent": {
+          "type": "string",
+          "description": "Original intent description from the PROPOSE step"
+        },
+        "principal": {
+          "type": "string",
+          "description": "Identifier of the principal who authorized the DOC"
+        },
+        "agent": {
+          "type": "string",
+          "description": "Identifier of the agent that executed under the DOC"
+        },
+        "actions_executed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total number of attested actions in the trajectory"
+        },
+        "trajectory_hash": {
+          "type": "string",
+          "description": "Hash of the complete trajectory for tamper detection"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Wall-clock duration from DOC freeze to completion"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["completed", "revoked", "expired"],
+          "description": "Terminal state of the DOC"
+        },
+        "delegation_chain": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Ordered list of DOC IDs in the delegation lineage"
+        }
+      }
+    }
+  }
+}

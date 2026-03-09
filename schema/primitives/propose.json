@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/primitives/propose.json",
+  "title": "Propose",
+  "description": "PROPOSE primitive: declares intent and requests DOC creation.",
+  "type": "object",
+  "required": ["intent_description", "principal"],
+  "properties": {
+    "intent_description": {
+      "type": "string",
+      "description": "Natural-language description of the desired outcome"
+    },
+    "principal": {
+      "type": "string",
+      "description": "Identifier of the principal declaring intent"
+    },
+    "requested_actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Actions the principal expects to be permitted"
+    },
+    "temporal_bounds": {
+      "type": "object",
+      "properties": {
+        "preferred_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Requested DOC lifetime in seconds"
+        }
+      }
+    }
+  }
+}

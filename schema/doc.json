@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strata.io/schemas/doc-protocol/doc.json",
+  "title": "DesiredOutcomeContract",
+  "description": "A cryptographically bound, time-scoped agreement specifying intended outcome, permitted actions, and enforceable constraints for an agent session.",
+  "type": "object",
+  "required": ["id", "version", "status", "outcome_type", "human_register", "machine_register", "created_at", "expires_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique DOC identifier (Facet: Concept)"
+    },
+    "version": {
+      "type": "string",
+      "description": "Schema version (Facet: Concept)",
+      "const": "0.1.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "draft", "frozen", "completed", "revoked", "expired"],
+      "description": "DOC lifecycle state (Facet: Enablement)"
+    },
+    "outcome_type": {
+      "type": "string",
+      "description": "Outcome type ID (Facet: Concept)"
+    },
+    "principal": {
+      "$ref": "#/$defs/Principal",
+      "description": "Who authorized this DOC (Facet: Address)"
+    },
+    "agent": {
+      "$ref": "#/$defs/Agent",
+      "description": "Agent operating under this DOC (Facet: Address)"
+    },
+    "human_register": {
+      "type": "string",
+      "description": "Human-readable description sufficient for informed consent (Facet: Instruction)"
+    },
+    "machine_register": {
+      "$ref": "#/$defs/MachineRegister",
+      "description": "Machine-enforceable constraints"
+    },
+    "confirmation": {
+      "$ref": "#/$defs/Confirmation",
+      "description": "Consent record (populated on FROZEN transition)"
+    },
+    "trajectory": {
+      "type": "array",
+      "items": { "$ref": "trajectory.json#/$defs/TrajectoryEntry" },
+      "default": [],
+      "description": "Append-only execution log (Facet: Evidence)"
+    },
+    "intent_bundle": {
+      "$ref": "#/$defs/IntentBundle",
+      "description": "Composed credential references"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance",
+      "description": "Attribution metadata (populated on completion)"
+    },
+    "parent_doc_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Parent DOC for delegated DOCs (Facet: Address)"
+    },
+    "delegation_depth": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Depth in delegation chain (0 = root)"
+    },
+    "parent_doc_hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "description": "Hash of parent DOC for delegation chain tamper evidence"
+    },
+    "continuation_of": {
+      "type": "string",
+      "format": "uuid",
+      "description": "ID of prior DOC this DOC continues (for audit continuity)"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation timestamp (Facet: Temporal Anchor)"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Expiry timestamp (Facet: Temporal Anchor)"
+    }
+  },
+  "$defs": {
+    "Principal": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Principal identifier (email, policy ID, or org ID)"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["human", "policy", "organization"]
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Human-readable display name"
+        }
+      }
+    },
+    "Agent": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Agent identifier"
+        },
+        "type": {
+          "type": "string",
+          "description": "Agent type (e.g., mcp-client, api-agent)"
+        },
+        "provider": {
+          "type": "string",
+          "description": "Organization responsible for the agent"
+        },
+        "instance_id": {
+          "type": "string",
+          "description": "Unique instance identifier for this session"
+        },
+        "attestation": {
+          "type": "object",
+          "description": "RATS attestation evidence (optional)"
+        }
+      }
+    },
+    "MachineRegister": {
+      "type": "object",
+      "required": ["outcome_type_id", "allowed_actions", "constraints"],
+      "properties": {
+        "outcome_type_id": {
+          "type": "string",
+          "description": "Outcome type this register enforces"
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Permitted action identifiers (Facet: Belonging)"
+        },
+        "prohibited_actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Forbidden action identifiers (Facet: Belonging)"
+        },
+        "constraints": {
+          "$ref": "outcome-type.json#/$defs/OutcomeConstraint"
+        },
+        "purpose_of_use": {
+          "type": "string",
+          "description": "GDPR/ISO 29184 purpose limitation (Facet: Elaboration)"
+        },
+        "required_scopes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "OAuth scopes required (Facet: Belonging)"
+        }
+      }
+    },
+    "Confirmation": {
+      "type": "object",
+      "required": ["confirmed_by", "confirmed_at", "doc_hash"],
+      "properties": {
+        "confirmed_by": {
+          "type": "string",
+          "description": "Who confirmed the DOC (Facet: Address)"
+        },
+        "confirmed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When consent was given (Facet: Temporal Anchor)"
+        },
+        "doc_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "SHA-256 hash of canonical machine register (Facet: Evidence)"
+        },
+        "consent_method": {
+          "type": "string",
+          "enum": ["hitl_browser_popup", "hitl_api", "policy_auto"],
+          "description": "How consent was obtained (Facet: Concept)"
+        }
+      }
+    },
+    "IntentBundle": {
+      "type": "object",
+      "properties": {
+        "oauth_token_ref": {
+          "type": "string",
+          "description": "Reference to the OAuth token used"
+        },
+        "oidc_a_claims": {
+          "type": "object",
+          "description": "OIDC-A agent identity claims"
+        },
+        "rats_evidence": {
+          "type": "object",
+          "description": "IETF RATS attestation evidence"
+        }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "properties": {
+        "attribution_record": {
+          "type": "object",
+          "description": "Generated on DOC completion linking intent to outputs"
+        }
+      }
+    }
+  }
+}
