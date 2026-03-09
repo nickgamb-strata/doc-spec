@@ -8,7 +8,7 @@
 | **Date** | 2026-03-09 |
 | **Status** | Pre-standard specification |
 | **License** | Apache 2.0 |
-| **Authors** | Strata Identity, Inc. |
+| **Authors** | Eve Maler (Venn Factory), Nick Gamb (Strata Identity, Inc.) |
 | **References** | Glasgow, J.O. "waveForms -- Collapsing Uncertainty" (2026); Maler, E. "Intent in Agentic AI" (2026) |
 
 ---
